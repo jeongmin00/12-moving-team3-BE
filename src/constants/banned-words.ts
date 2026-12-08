@@ -110,6 +110,13 @@ export const BANNED_WORD_CATEGORY_PROFANITY = 'PROFANITY';
 
 export const DEFAULT_BANNED_WORD_SIMILARITY_THRESHOLD = 0.55;
 
+/**
+ * 유사도 차단 하한. 이 값 이상이면 차단, 검토 하한(위 값) 이상 ~ 이 값 미만은 회색 구간으로 보고
+ * 해당 단어만 마스킹한 뒤 관리자 검토 대상으로 남긴다.
+ * 값은 scripts/eval 개발 세트로 정하고 홀드아웃은 정한 뒤 한 번만 측정한다 (scripts/eval/README.md).
+ */
+export const DEFAULT_BANNED_WORD_BLOCK_THRESHOLD = 0.77;
+
 export const BANNED_WORD_SIMILARITY_TOP_K = 3;
 
 export const BANNED_WORD_EMBED_BATCH_SIZE = 50;

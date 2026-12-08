@@ -261,6 +261,106 @@ describe('sendChatMessage', () => {
     assert.equal(result.isFiltered, true);
   });
 
+  describe('회색 구간 검토 플래그', () => {
+    /** 필터 결과를 고정하고, 저장소에 넘어간 데이터를 돌려준다. */
+    const sendWithFilterResult = async (filterResult: unknown) => {
+      let saved: Record<string, unknown> | undefined;
+      contentFilter.filterChatContent = async () => filterResult;
+      prismaModule.prisma.$transaction = async (fn) => fn({});
+      chatRoomRepository.findRoomForMessaging = async () => ({
+        estimateRequest: { status: 'SUBMITTED' },
+        quote: null,
+      });
+      chatRoomRepository.findActiveParticipation = async () => ({
+        joinedAt: JOINED_AT,
+      });
+      chatMessageRepository.createTextMessage = async (_tx, data) => {
+        saved = data as Record<string, unknown>;
+        return {
+          id: 201,
+          senderId: USER_ID,
+          sender: { userType: UserType.CUSTOMER },
+          messageType: MessageType.TEXT,
+          content: saved.content,
+          isFiltered: saved.isFiltered,
+          attachments: [],
+          createdAt: CREATED_AT,
+        };
+      };
+      chatAttachmentUtil.toAttachmentViewUrls = async () => [];
+      chatSocketService.emitChatMessageCreated = async () => {};
+
+      const result = await sendChatMessage(authUser(), ROOM_ID, {
+        messageType: 'TEXT',
+        content: 'original',
+      });
+      return { result, saved: saved! };
+    };
+
+    it('회색 구간 단어를 가린 메시지는 원문과 함께 needsReview=true로 저장한다', async () => {
+      const { result, saved } = await sendWithFilterResult({
+        maskedContent: '아 ** 늦네',
+        isFiltered: true,
+        rawContent: '아 쓉알 늦네',
+        decision: {
+          action: 'mask',
+          reasons: [{ code: 'PROFANITY_SUSPECTED', method: 'similarity' }],
+        },
+      });
+
+      assert.equal(saved.needsReview, true);
+      assert.equal(saved.rawContent, '아 쓉알 늦네');
+      assert.deepEqual(saved.filterReasonCodes, ['PROFANITY_SUSPECTED']);
+      assert.equal(result.content, '아 ** 늦네');
+      assert.equal(result.filterAction, 'mask');
+    });
+
+    it('전화번호만 가린 메시지는 원문은 남기되 검토 대상이 아니다', async () => {
+      const { saved } = await sendWithFilterResult({
+        maskedContent: '연락처 [전화번호]',
+        isFiltered: true,
+        rawContent: '연락처 010-1234-5678',
+        decision: {
+          action: 'mask',
+          reasons: [{ code: 'PERSONAL_INFO_PHONE', method: 'regex' }],
+        },
+      });
+
+      assert.equal(saved.needsReview, false);
+      assert.equal(saved.rawContent, '연락처 010-1234-5678');
+    });
+
+    it('전화번호와 회색 구간 단어가 함께 가려지면 검토 대상이다', async () => {
+      const { saved } = await sendWithFilterResult({
+        maskedContent: '** [전화번호]',
+        isFiltered: true,
+        rawContent: '쓉알 010-1234-5678',
+        decision: {
+          action: 'mask',
+          reasons: [
+            { code: 'PERSONAL_INFO_PHONE', method: 'regex' },
+            { code: 'PROFANITY_SUSPECTED', method: 'similarity' },
+          ],
+        },
+      });
+
+      assert.equal(saved.needsReview, true);
+    });
+
+    it('필터에 걸리지 않은 메시지는 원문·검토 플래그를 저장하지 않는다', async () => {
+      const { saved } = await sendWithFilterResult({
+        maskedContent: '내일 뵙겠습니다',
+        isFiltered: false,
+        rawContent: '내일 뵙겠습니다',
+        decision: { action: 'allow', reasons: [] },
+      });
+
+      assert.equal(saved.isFiltered, false);
+      assert.equal('rawContent' in saved, false);
+      assert.equal('needsReview' in saved, false);
+    });
+  });
+
   it('IMAGE 첨부 key 중복이면 INVALID_REQUEST', async () => {
     chatRoomRepository.findRoomForMessaging = async () => ({
       estimateRequest: { status: 'SUBMITTED' },

@@ -138,7 +138,7 @@ const buildMessageRow = (
     deletedAt: null,
   },
   attachments: [],
-  rawLog: { rawContent: '원문 내용' },
+  rawLog: { rawContent: '원문 내용', needsReview: false },
   ...overrides,
 });
 
@@ -931,7 +931,7 @@ describe('getAdminChatMessages', () => {
             id: 301,
             content: '마스킹',
             isFiltered: true,
-            rawLog: { rawContent: '원문' },
+            rawLog: { rawContent: '원문', needsReview: true },
             attachments: [{ fileKey: 'chat/a.png' }],
             sender: {
               id: USER_ID_1,
@@ -982,12 +982,14 @@ describe('getAdminChatMessages', () => {
       messageType: MessageType.TEXT,
       content: '마스킹',
       rawContent: '원문',
+      needsReview: true,
       isFiltered: true,
       attachments: ['https://cdn.example.com/chat/a.png'],
       createdAt: MESSAGE_CREATED_AT,
     });
     assert.equal('deletedAt' in result.messages[0].sender, false);
     assert.equal(result.messages[1]?.rawContent, null);
+    assert.equal(result.messages[1]?.needsReview, false);
     assert.deepEqual(result.messages[1]?.attachments, []);
     assert.deepEqual(attachmentCalls[0], [{ fileKey: 'chat/a.png' }]);
     assert.deepEqual(attachmentCalls[1], []);

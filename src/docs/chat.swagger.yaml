@@ -123,9 +123,10 @@ components:
           type: array
           items:
             type: string
-            enum: [PROFANITY, PERSONAL_INFO_PHONE, PERSONAL_INFO_ACCOUNT]
+            enum: [PROFANITY, PROFANITY_SUSPECTED, PERSONAL_INFO_PHONE, PERSONAL_INFO_ACCOUNT]
           description: |
             필터 reason code 목록. `allow`면 `[]`. 전송·소켓에만 포함 (#432).
+            `PROFANITY_SUSPECTED`는 유사도 회색 구간: 해당 단어만 `*`로 가리고(`mask`) 관리자 검토 대상으로 남긴다.
             method/similarity/원문은 노출하지 않음.
         attachments:
           type: array

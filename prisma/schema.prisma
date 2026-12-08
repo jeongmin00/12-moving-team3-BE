@@ -374,9 +374,14 @@ model ChatMessageRawLog {
   id         Int         @id @default(autoincrement())
   messageId  Int         @unique @map("message_id")
   rawContent String      @map("raw_content")
+  /// 필터 reason code (예: PROFANITY_SUSPECTED). 관리자 검토 목록 분류용
+  filterReasonCodes String[] @default([]) @map("filter_reason_codes")
+  /// 회색 구간(욕설 의심)으로 마스킹된 메시지. 관리자 검토 대상
+  needsReview Boolean     @default(false) @map("needs_review")
   createdAt  DateTime    @default(now()) @map("created_at")
   message    ChatMessage @relation(fields: [messageId], references: [id])
 
+  @@index([needsReview, createdAt])
   @@map("chat_message_raw_logs")
 }
 

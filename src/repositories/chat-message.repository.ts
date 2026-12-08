@@ -23,6 +23,10 @@ interface CreateTextMessageData {
   content: string;
   isFiltered: boolean;
   rawContent?: string;
+  /** 필터 reason code. rawLog에 함께 남겨 관리자 검토 분류에 쓴다. */
+  filterReasonCodes?: string[];
+  /** 회색 구간(욕설 의심)으로 마스킹된 메시지인지 */
+  needsReview?: boolean;
 }
 
 interface CreateImageMessageAttachment {
@@ -263,6 +267,8 @@ export const createTextMessage = async (
           rawLog: {
             create: {
               rawContent: data.rawContent,
+              filterReasonCodes: data.filterReasonCodes ?? [],
+              needsReview: data.needsReview ?? false,
             },
           },
         }),

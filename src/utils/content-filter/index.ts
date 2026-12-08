@@ -7,8 +7,9 @@ import { collectPersonalInfoHits } from './personal-info-filter';
 import {
   collectSimilarityCandidates,
   containsExactProfanity,
-  findSimilarityProfanity,
+  findSimilarityProfanityTiers,
   loadBannedWordsWithFallback,
+  resolveBlockThreshold,
   resolveThreshold,
 } from './profanity-filter';
 import type {
@@ -34,6 +35,7 @@ export type {
 
 export {
   collectSimilarityCandidates,
+  collectSimilarityCandidateSpans,
   containsExactProfanity,
 } from './profanity-filter';
 export { decideFilterAction } from './decide-action.util';
@@ -47,6 +49,8 @@ export {
  * 사용자 입력 텍스트 클린 필터.
  * 전화/계좌: 후보 span → digits 정규화(전각·한글 숫자·구분자) → classifier.
  * 욕설: Exact 후 Embedding 유사도. LLM 없음.
+ *   유사도가 차단 하한 이상이면 block, 회색 구간(검토 하한 이상)이면 그 단어만 가리고(mask)
+ *   PROFANITY_SUSPECTED로 남겨 관리자가 원문(rawLog)을 검토한다.
  * 문장 안 번호(전각 포함)는 span 치환(mask), 번호만·한글 우회 번호는 block.
  */
 export const filterUserText = async (
@@ -67,13 +71,17 @@ export const filterUserText = async (
     if (containsExactProfanity(content, words)) {
       hits.push({ code: 'PROFANITY', method: 'exact' });
     } else {
-      const similarityReason = await findSimilarityProfanity(
+      const reviewThreshold = resolveThreshold(deps);
+      const { block, suspected } = await findSimilarityProfanityTiers(
         content,
         deps,
-        resolveThreshold(deps)
+        reviewThreshold,
+        resolveBlockThreshold(deps, reviewThreshold)
       );
-      if (similarityReason) {
-        hits.push(similarityReason);
+      if (block) {
+        hits.push(block);
+      } else {
+        hits.push(...suspected);
       }
     }
   }

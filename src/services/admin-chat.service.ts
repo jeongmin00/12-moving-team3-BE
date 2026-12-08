@@ -122,6 +122,7 @@ const toAdminChatMessageDto = async (
   // 마스킹/저장된 content는 그대로 두고, 원문은 rawContent로 분리한다.
   content: message.content,
   rawContent: message.rawLog?.rawContent ?? null,
+  needsReview: message.rawLog?.needsReview ?? false,
   isFiltered: message.isFiltered,
   attachments: await toAttachmentViewUrls(message.attachments),
   createdAt: message.createdAt,

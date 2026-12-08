@@ -7,6 +7,8 @@ export type FilterAction = 'allow' | 'mask' | 'block';
 
 export type FilterReasonCode =
   | 'PROFANITY'
+  /** 유사도가 회색 구간(검토 하한 이상, 차단 하한 미만)인 표현. 해당 단어만 가리고 관리자 검토 대상으로 남긴다. */
+  | 'PROFANITY_SUSPECTED'
   | 'PERSONAL_INFO_PHONE'
   | 'PERSONAL_INFO_ACCOUNT';
 
@@ -46,7 +48,10 @@ export interface FilterUserTextDeps {
     queryEmbedding: number[]
   ) => Promise<SimilarBannedWord[]>;
   embed?: (texts: string | string[]) => Promise<number[][]>;
+  /** 회색 구간 하한(검토 하한). 이 값 이상이면 최소 마스킹한다. */
   similarityThreshold?: number;
+  /** 차단 하한. 이 값 이상이면 메시지를 차단한다. */
+  blockThreshold?: number;
   hasEmbeddingApiKey?: boolean;
 }
 

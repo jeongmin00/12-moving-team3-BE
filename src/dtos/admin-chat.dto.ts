@@ -109,6 +109,10 @@ export interface AdminChatMessageDto {
    * RawLog가 없으면 null. 관리자 전용이며 content를 대체하지 않는다.
    */
   rawContent: string | null;
+  /**
+   * 회색 구간(욕설 의심)으로 단어만 가려진 메시지. 관리자가 원문을 보고 판단할 검토 대상
+   */
+  needsReview: boolean;
   isFiltered: boolean;
   /** IMAGE면 Presigned URL 목록, TEXT면 빈 배열 */
   attachments: string[];
