@@ -17,7 +17,7 @@ import type {
 
 /**
  * reasons와 구간을 바탕으로 action을 고른다. block > mask > allow.
- * 욕설·한글 우회 전화·번호만 있는 메시지는 block, 문장 안 번호는 mask.
+ * 욕설·한글 우회 전화·번호만 있는 메시지는 block, 문장 안 번호와 회색 구간 단어는 mask.
  */
 export const decideFilterAction = (
   hits: FilterHit[],
@@ -46,12 +46,18 @@ export const decideFilterAction = (
         : []
     )
   );
-  if (personalInfoRanges.length === 0) {
-    return 'allow';
+  if (
+    personalInfoRanges.length > 0 &&
+    isStandaloneRanges(content, personalInfoRanges)
+  ) {
+    return 'block';
   }
 
-  if (isStandaloneRanges(content, personalInfoRanges)) {
-    return 'block';
+  const hasSuspected = hits.some(
+    (hit) => hit.code === 'PROFANITY_SUSPECTED' && hit.range
+  );
+  if (personalInfoRanges.length === 0 && !hasSuspected) {
+    return 'allow';
   }
 
   return 'mask';
@@ -85,7 +91,23 @@ export const toMaskedContent = (
       rangesOf('PERSONAL_INFO_ACCOUNT')
     ).map((range) => ({ ...range, replacement: '[계좌번호]' }));
 
-    return replaceRanges(content, [...phoneReplacements, ...accountReplacements]);
+    // 회색 구간 단어는 글자 수만큼 *로 가린다. 번호 치환 구간과 겹치면 번호 쪽을 남긴다.
+    const numberRanges = [...phoneReplacements, ...accountReplacements];
+    const suspectedReplacements = mergeOverlappingRanges(
+      rangesOf('PROFANITY_SUSPECTED')
+    )
+      .filter(
+        (range) =>
+          !numberRanges.some(
+            (other) => range.start < other.end && other.start < range.end
+          )
+      )
+      .map((range) => ({
+        ...range,
+        replacement: '*'.repeat(range.end - range.start),
+      }));
+
+    return replaceRanges(content, [...numberRanges, ...suspectedReplacements]);
   }
 
   return PERSONAL_INFO_FILTER_MESSAGE;

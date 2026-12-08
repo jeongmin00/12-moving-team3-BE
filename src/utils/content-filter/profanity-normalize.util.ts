@@ -41,6 +41,17 @@ export const removeAllowlistedSpans = (text: string): string =>
     : text;
 
 /**
+ * 허용어 구간을 같은 길이의 자리표시 문자로 덮은 사본.
+ * 글자 위치가 원문과 같아서, 여기서 찾은 토큰 구간을 원문 마스킹에 그대로 쓸 수 있다.
+ */
+export const coverAllowlistedSpans = (text: string): string =>
+  ALLOWLIST_PATTERN
+    ? text.replace(ALLOWLIST_PATTERN, (match) =>
+        ALLOWLIST_PLACEHOLDER.repeat(match.length)
+      )
+    : text;
+
+/**
  * 금칙어 비교용 정규화 사본. 원문·마스킹 위치 계산에는 쓰지 않는다.
  * 1) 한글 사이 숫자·영문 한 글자 제거  2) 변형 음절 매핑  3) 소문자화
  */

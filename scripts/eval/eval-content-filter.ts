@@ -15,6 +15,9 @@
  *     C. 정확 일치 + 유사도 0.55, 자모 예외 없음 (8/18 상태)
  *     D. 정확 일치 + 유사도 0.55, 자모 예외 적용 (프로젝트 종료 시점)
  *     E. D + 허용어 제거 + 정확 일치 전 정규화 (현재 src 코드)
+ *     G. 회색 구간 (현재 src 코드): 정확 일치 또는 유사도 >= 차단 하한이면 차단,
+ *        검토 하한 <= 유사도 < 차단 하한이면 그 단어만 마스킹(관리자 검토)
+ *        --gray 0.55,0.70 으로 검토 하한·차단 하한 지정, --sweep 으로 차단 하한 후보별 표 출력
  *   [전화·계좌]
  *     L. 초기 정규식 (8/15 커밋 패턴)
  *     F. 최종 정규화 파이프라인 (collectPersonalInfoHits)
@@ -78,6 +81,13 @@ if (extraThresholds.some((t) => !Number.isFinite(t) || t <= 0 || t > 1)) {
   console.error('--thresholds 는 0~1 사이 값을 쉼표로 구분해 지정하세요. 예: --thresholds 0.60,0.65');
   process.exit(1);
 }
+const grayArgIndex = process.argv.indexOf('--gray');
+const grayArg = grayArgIndex >= 0 ? (process.argv[grayArgIndex + 1] ?? '').split(',').map(Number) : null;
+if (grayArg && (grayArg.length !== 2 || grayArg.some((t) => !Number.isFinite(t) || t <= 0 || t > 1) || grayArg[0] > grayArg[1])) {
+  console.error('--gray 는 "검토하한,차단하한" 형식으로 지정하세요. 예: --gray 0.55,0.70');
+  process.exit(1);
+}
+const sweep = process.argv.includes('--sweep');
 const resultFileName =
   casesPath === defaultCasesPath
     ? 'content-filter-eval-result.md'
@@ -176,6 +186,15 @@ const bestSimilarity = (
   }
   return best;
 };
+
+/** 토큰별 최고 유사도 (회색 구간 판정용) */
+const tokenBestScores = (tokens: string[], vectors: Record<string, number[]>): number[] =>
+  tokens.map((token) => {
+    const q = vectors[token];
+    return Math.max(...bannedWords.map((w) => cosine(q, vectors[w.word])));
+  });
+
+type GrayDecision = 'block' | 'mask' | 'allow';
 
 /* ---------------- 전화·계좌: 초기 정규식 ---------------- */
 
@@ -293,6 +312,68 @@ const main = async () => {
   for (const g of groups) {
     const items = profanity.filter((c) => c.group === g);
     lines.push(`| ${g} | ${conditions.filter((c) => !c.needsKey || hasKey).map((cond) => `${items.filter((c) => cond.fn(c.text)).length}/${items.length}`).join(' | ')} |`);
+  }
+  if (hasKey && (grayArg || sweep)) {
+    const scoreCache = new Map<string, number[]>();
+    const scoresOf = (t: string) => {
+      if (!scoreCache.has(t)) scoreCache.set(t, tokenBestScores(candidatesOf(t, 'current'), vectors));
+      return scoreCache.get(t)!;
+    };
+    /** src/utils/content-filter 의 회색 구간 판정과 같은 규칙 */
+    const grayDecide = (t: string, review: number, block: number): GrayDecision => {
+      if (currentExact(t)) return 'block';
+      const scores = scoresOf(t);
+      if (scores.some((s) => s >= block)) return 'block';
+      if (scores.some((s) => s >= review)) return 'mask';
+      return 'allow';
+    };
+    const summarize = (review: number, block: number) => {
+      const p = profanity.map((c) => grayDecide(c.text, review, block));
+      const n = cleanText.map((c) => grayDecide(c.text, review, block));
+      const count = (arr: GrayDecision[], d: GrayDecision) => arr.filter((x) => x === d).length;
+      return {
+        pBlock: count(p, 'block'),
+        pCaught: count(p, 'block') + count(p, 'mask'),
+        nBlock: count(n, 'block'),
+        nMask: count(n, 'mask'),
+      };
+    };
+
+    if (sweep) {
+      const review = grayArg ? grayArg[0] : 0.55;
+      lines.push('');
+      lines.push(`### G. 회색 구간: 차단 하한 후보별 (검토 하한 ${review.toFixed(2)})`);
+      lines.push('');
+      lines.push('| 차단 하한 | 욕설 차단 | 욕설 차단+마스킹 | 정상 대화 차단 (치명) | 정상 대화 마스킹 (경미) |');
+      lines.push('| --- | --- | --- | --- | --- |');
+      for (let block = review; block <= 0.8001; block += 0.02) {
+        const r = summarize(review, block);
+        lines.push(`| ${block.toFixed(2)} | ${pct(r.pBlock, profanity.length)} | ${pct(r.pCaught, profanity.length)} | ${pct(r.nBlock, cleanText.length)} | ${pct(r.nMask, cleanText.length)} |`);
+      }
+    }
+
+    if (grayArg) {
+      const [review, block] = grayArg;
+      const r = summarize(review, block);
+      lines.push('');
+      lines.push(`### G. 회색 구간 (검토 ${review.toFixed(2)} / 차단 ${block.toFixed(2)})`);
+      lines.push('');
+      lines.push('| 지표 | 값 |');
+      lines.push('| --- | --- |');
+      lines.push(`| 욕설 차단 | ${pct(r.pBlock, profanity.length)} |`);
+      lines.push(`| 욕설 차단 + 마스킹 (놓치지 않은 비율) | ${pct(r.pCaught, profanity.length)} |`);
+      lines.push(`| 정상 대화 차단 (메시지가 사라짐) | ${pct(r.nBlock, cleanText.length)} |`);
+      lines.push(`| 정상 대화 마스킹 (단어 하나만 가려짐) | ${pct(r.nMask, cleanText.length)} |`);
+      lines.push('');
+      lines.push('| 정답 | 유형 | 문장 | 판정 | 최고 유사도 |');
+      lines.push('| --- | --- | --- | --- | --- |');
+      for (const c of [...profanity, ...cleanText]) {
+        const d = grayDecide(c.text, review, block);
+        const scores = scoresOf(c.text);
+        const top = scores.length > 0 ? Math.max(...scores).toFixed(3) : '-';
+        lines.push(`| ${c.label} | ${c.group} | ${c.text} | ${d} | ${currentExact(c.text) ? 'exact' : top} |`);
+      }
+    }
   }
   lines.push('');
   lines.push(`## 2. 전화번호·계좌번호 필터`);

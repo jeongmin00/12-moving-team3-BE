@@ -94,6 +94,7 @@ const adminChatMessageSelect = {
   rawLog: {
     select: {
       rawContent: true,
+      needsReview: true,
     },
   },
 } satisfies Prisma.ChatMessageSelect;

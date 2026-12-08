@@ -115,6 +115,12 @@ const sendTextMessage = async (
   const { maskedContent, isFiltered, rawContent, decision } =
     await filterChatContent(content);
 
+  const { filterReasonCodes } = toPublicFilterFields(decision);
+  // 회색 구간 단어만 가린 메시지는 관리자가 원문을 보고 판단하도록 검토 대상으로 남긴다.
+  const needsReview =
+    decision.action === 'mask' &&
+    filterReasonCodes.includes('PROFANITY_SUSPECTED');
+
   const message = await prisma.$transaction(async (tx) => {
     await assertCanSendMessage(tx, roomId, authUser.userId);
 
@@ -123,7 +129,7 @@ const sendTextMessage = async (
       senderId: authUser.userId,
       content: maskedContent,
       isFiltered,
-      ...(isFiltered && { rawContent }),
+      ...(isFiltered && { rawContent, filterReasonCodes, needsReview }),
     });
   });
 
