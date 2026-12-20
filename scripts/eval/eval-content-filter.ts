@@ -425,7 +425,8 @@ const main = async () => {
 
   const out = lines.join('\n');
   const outPath = path.join(__dirname, resultFileName);
-  fs.writeFileSync(outPath, out);
+  // 마크다운에서 '~' 두 개 사이 글자가 취소선으로 보이지 않게 이스케이프
+  fs.writeFileSync(outPath, out.replace(/(?<!\\)~/g, '\\~'));
   console.log(out.split('## 3.')[0]);
   console.log(`\n전체 결과: ${outPath}`);
 };
