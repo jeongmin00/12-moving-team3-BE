@@ -1,0 +1,755 @@
+{
+  "_comment": "4차 홀드아웃 h4(150문장). 정확 일치 경계 처리·우회 표기 규칙을 정한 뒤 별도 세션에서 작성(지역 이사업체 배차·기사, 사투리). 한 번만 측정하고, 이 세트를 보고 규칙을 고치지 않는다.",
+  "cases": [
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "아 씨발 엘베 또 고장이네"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "기사님 지랄 좀 그만하이소"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "이 병신 같은 짐 누가 쌌노"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "존나 무겁데이 이 장롱"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "니 말 많다 닥쳐라 고마"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "염병할 비가 와 삐네"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "사장님 저 사람 또라이 아이가"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "개새끼가 주차를 저래 해놨노"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "엿먹어라 마 그딴 식이면"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "미친놈아 계단으로 우째 올리노"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "씨.발 오늘 와 이리 꼬이노"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "시 발 또 늦는다 카네"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "병-신아 똑바로 실어라"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "지_랄 하지 마라 고마"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "존*나 덥다 진짜"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "개 새 끼 또 안 오네"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "닥.쳐 좀 시끄럽다"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "꺼/져 니 차 빼라"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "미.친.놈 아이가 저거"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "또 라 이 같은 기사 왔네"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "씨~발 짐이 와이리 많노"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "등 신 같이 박스 다 터졌다"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씨빨 또 길 막히네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "ㅆㅣ발 엘베 점검이라네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "시1발 늦었다 아이가"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씌발 이게 다 뭐꼬"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씨8 짐 또 늘었네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "병1신 같은 소리 하네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "뱡신아 정신 차려라"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "지럴하고 자빠졌네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "즤랄 마라 고마"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "존내 피곤하데이"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "졸래 무겁노 이 냉장고"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "개쉐끼 또 늦네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "개새기 연락 씹네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "미췬놈 아이가 저거"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "쌰발 기사 안 오나"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "tlqkf 또 늦네"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "qudtls 같은 소리 하지 마라"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "wlfkf 하네 진짜"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "whssk 덥다 오늘"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "ssibal 이게 뭐꼬"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "michinnom 아이가 저 손님"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "f*ck 엘베 또 고장"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "sh!t 비 쏟아진다"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "b!tch 같은 소리 하네"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "fvck 길 또 막혔네"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅅㅂ 또 막히네"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅂㅅ같이 실어 놨노"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅈㄹ하지 마라 쫌"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅁㅊ 비 억수로 온다"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅈㄴ 무겁데이"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅅㅂㄴ아 빨리 와라"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㄱㅅㄲ 또 늦노"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅁㅊㄴ 아이가 저거"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "밥 뭇나? 점심 같이 묵자"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "오늘 날씨 억수로 춥네예"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "내일 비 온다 카던데"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "커피 한 잔 하고 출발하입시더"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "기사님 고생 많으셨어예"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "퍼뜩 오이소 기다리고 있심더"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "어데쯤 왔능교?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "거그 길 막히는가 모르것네"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "밥은 묵고 댕기쇼잉"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "허벌나게 덥구만"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "워메 오늘 일 겁나 많다잉"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "천천히 오셔유 급할 거 없슈"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "그려유 내일 봬유"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "뭐 하는교 전화 좀 받으소"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "오늘 수고했데이 푹 쉬래이"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "주말에 낚시 갈랑가?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "아따 그 집 국밥 맛있드라"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "집에 잘 들어갔능가?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "운전 조심하이소"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "차 기름 넣고 갈게예"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "어제 야구 봤나? 롯데 졌다 아이가"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "감기 걸렸다 카더만 괜찮나"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "점심 짜장면 시킬까예"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "그 양반 오늘 쉬는 날이여"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "잠깐 쉬었다 하자 허리 아프다"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "도착 시 발 밑 조심하이소"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "시바스리갈 한 병 선물 받았심더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 발 다치셨어예?"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "질병 신고서는 내셨는교"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "보존 나름 잘 됐네예 가구"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "애가 졸라대서 좀 늦었심더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "우리 아 개미 친구 키운다 카네"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "비상등 신호 넣고 기다리소"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "사무실 불 꺼져 있더라"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "태풍이 닥쳐 온다 카네"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "서랍 뒤져 보이 영수증 있네"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "죽어라 뛰어도 버스 놓쳤다"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "니 미리 짐 좀 싸 놔라"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "농장에 개 돼지 닭 다 있드라"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "3조까지 배정 끝났심더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "니 엄마는 언제 오시노"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "주차 위반 시 벌금 나옵니더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 벌써 왔어예?"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "열시 팔분 도착 예정입니더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아가씨 팔 다쳤나 괜찮나"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "우리 집 개 새끼 다섯 마리 낳았다"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "울릉도 호박엿 먹어 봐라"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 바로 갈게요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "두시 바로 출발합시더"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "다리미 친구한테 빌렸다"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "견적 다시 뽑아 드릴게예"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "포장이사로 하실랑교?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "사다리차 불러야 되겠심더"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "냉장고는 따로 비닐 싸 드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "에어컨 철거도 같이 해 주능교?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "계약금 입금 확인했습니더"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "짐 양 보고 차 크기 정하입시더"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "내일 아침 기사님 두 분 보낼게예"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "피아노 옮기는 건 추가 요금 있어유"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "장롱 분해해서 실을게요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "이사 날짜 바꿀 수 있을까예?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "엘리베이터 사용 신청 해 두셨지예?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "주차 자리 좀 비워 주이소"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "깨지는 그릇은 따로 표시해 주이소"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "견적서 앱으로 보내 드렸어예"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "도착하면 연락 드릴게예"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "잔금은 짐 다 내리고 주시면 됩니더"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "리뷰 좋게 써 주시면 고맙겠심더"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "보관이사도 가능한가요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "침대 매트리스 커버 씌워 갈게유"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅇㅋ 바로 출발합니더"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅋㅋㅋ 그 집 짐 억수로 많데"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "고생하셨어예 ㅎㅎ"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅠㅠ 비 와서 늦어예"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㄱㄱ 다음 집 가자"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅇㅇ 알겠다"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "넵 ㅎㅎ 감사합니더"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅋㅋ 기사님 웃기시네예"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㄴㄴ 그건 내일 해"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅜㅜ 허리 나갈 것 같다"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "오전 9시까지 도착하겠습니더"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "견적 45만원 나왔어예"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "5층이라 사다리차 필요해예"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "12월 28일 토요일 가능합니꺼?"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "2.5톤 트럭 한 대 보낼게유"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "오후 3시 반쯤 끝날 것 같심더"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "계약금 10만원 먼저 넣어 주이소"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "엘베 없는 3층이에유"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "박스 20개 더 가져갈게예"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "1시간 정도 늦을 것 같아예 죄송합니더"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "OK 확인했심더"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "앱에서 chat 알림이 안 와예"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "견적 PDF로 보내 드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "GPS 보니까 10분 남았네"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "Thank you 기사님 수고하셨어요"
+    }
+  ]
+}

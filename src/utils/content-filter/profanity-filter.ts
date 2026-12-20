@@ -12,11 +12,13 @@ import type {
   SimilarBannedWord,
 } from '../../repositories/banned-word.repository';
 import { embed } from '../embeddings.util';
+import { latinKeystrokesToHangul } from './keyboard-layout.util';
 import {
   coverAllowlistedSpans,
   normalizeForProfanityMatch,
   removeAllowlistedSpans,
 } from './profanity-normalize.util';
+import { mergeOverlappingRanges } from './range.util';
 import type {
   FilterHit,
   FilterReason,
@@ -125,6 +127,171 @@ export const containsExactProfanity = (
       normalizedWord.length >= 2 && normalizedText.includes(normalizedWord)
     );
   });
+};
+
+/* ---------------- 정확 일치: 단어 경계에 따라 차단·회색 구간 ---------------- */
+
+/** 금칙어 바로 뒤에 붙어도 욕설로 보는 조사·어미의 첫 글자 (예: '병신아', '지랄하네', '꺼져요') */
+const ATTACHABLE_SUFFIX_CHARS = new Set([
+  ...'이가은는을를도만의에랑아야로하해했한할함같네냐니라요지고어여다게',
+]);
+const HANGUL_SYLLABLE = /[가-힣]/;
+const LATIN_LETTER = /[a-zA-Z]/;
+
+/**
+ * 금칙어 일치 구간이 단어 경계에 깔끔하게 놓이지 않았는지.
+ * - 앞에 한글 음절이 붙음: 더 긴 단어 속에 묻힌 정상어일 수 있다 ('즉시발송', '아저씨 팔')
+ * - 뒤에 조사·어미가 아닌 한글 음절이 붙음: 다른 단어의 앞부분일 수 있다 ('시바스리갈', '또 라이브')
+ * - 영문 금칙어는 앞뒤에 영문자가 붙으면 다른 영단어일 수 있다
+ */
+const isAmbiguousBoundary = (
+  text: string,
+  start: number,
+  end: number
+): boolean => {
+  const prev = text[start - 1] ?? '';
+  const next = text[end] ?? '';
+
+  if (LATIN_LETTER.test(text[start] ?? '')) {
+    return LATIN_LETTER.test(prev) || LATIN_LETTER.test(next);
+  }
+  if (HANGUL_SYLLABLE.test(prev)) {
+    return true;
+  }
+  return HANGUL_SYLLABLE.test(next) && !ATTACHABLE_SUFFIX_CHARS.has(next);
+};
+
+/** 영문 금칙어의 기호·숫자 대체 표기 ('sh!t', 'f*ck'). 가운데 글자는 '*'로 가린 것도 본다. */
+const LEET_ALTERNATIVES: Readonly<Record<string, string>> = {
+  a: 'a@4',
+  e: 'e3',
+  i: 'i!1|l',
+  o: 'o0',
+  s: 's$5',
+  t: 't7+',
+  u: 'uv',
+};
+
+const toLeetPattern = (word: string): RegExp => {
+  const chars = [...word.toLowerCase()];
+  const classes = chars.map((char, index) => {
+    const alternatives = LEET_ALTERNATIVES[char] ?? char;
+    const isMiddle = index > 0 && index < chars.length - 1;
+    return `[${alternatives}${isMiddle ? '*' : ''}]`;
+  });
+  return new RegExp(`(?<![a-z])${classes.join('')}(?![a-z])`, 'i');
+};
+
+/** 한글 자판으로 칠 것을 영문 상태로 친 토큰 후보 ('wlfkfgkspa' = 지랄하네) */
+const LATIN_KEYSTROKE_TOKEN = /[a-zA-Z]{4,}/g;
+const LONE_JAMO = /[ㄱ-ㅎㅏ-ㅣ]/g;
+const JAMO_RUN = /[ㄱ-ㅎㅏ-ㅣ]{2,}/g;
+const TENSE_TO_PLAIN: Readonly<Record<string, string>> = {
+  ㄲ: 'ㄱ',
+  ㄸ: 'ㄷ',
+  ㅃ: 'ㅂ',
+  ㅆ: 'ㅅ',
+  ㅉ: 'ㅈ',
+};
+
+/**
+ * 정확 일치를 피하려는 표기. 찾으면 우회 의도가 분명하다고 보고 차단한다.
+ * 1) 영문 금칙어의 기호·숫자 대체 ('sh!t', 'b!tch', 'f**k')
+ * 2) 한글 자판을 영문 상태로 친 표기 ('qudtls'). 영단어를 바꾸면 홀로 남는 자모가 많으므로,
+ *    완성 음절로 거의 다 바뀌는 토큰(홀로 남는 자모 1개 이하)만 본다.
+ * 3) 된소리 초성 축약 ('ㅆㅂ' → 'ㅅㅂ')
+ */
+const containsEvasiveProfanity = (text: string, targets: string[]): boolean => {
+  const latinTargets = targets.filter((word) => /^[a-z]+$/i.test(word));
+  if (latinTargets.some((word) => toLeetPattern(word).test(text))) {
+    return true;
+  }
+
+  const hangulTargets = targets
+    .filter((word) => /[가-힣ㄱ-ㅎ]/.test(word))
+    .map((word) => normalizeForProfanityMatch(word))
+    .filter((word) => word.length >= 2);
+
+  for (const token of text.match(LATIN_KEYSTROKE_TOKEN) ?? []) {
+    const converted = latinKeystrokesToHangul(token);
+    if ((converted.match(LONE_JAMO) ?? []).length > 1) {
+      continue;
+    }
+    const normalized = normalizeForProfanityMatch(converted);
+    if (hangulTargets.some((word) => normalized.includes(word))) {
+      return true;
+    }
+  }
+
+  const jamoTargets = hangulTargets.filter((word) =>
+    /^[ㄱ-ㅎㅏ-ㅣ]+$/.test(word)
+  );
+  for (const run of text.match(JAMO_RUN) ?? []) {
+    const plain = [...run].map((jamo) => TENSE_TO_PLAIN[jamo] ?? jamo).join('');
+    if (plain !== run && jamoTargets.some((word) => plain.includes(word))) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+export interface ExactProfanityResult {
+  /** 단어 경계가 분명한 일치나 우회 표기가 있으면 메시지 차단 */
+  block: boolean;
+  /** 단어 경계가 애매한 일치 구간. 그 부분만 가리고 관리자 검토로 넘긴다. */
+  suspected: TextRange[];
+}
+
+/**
+ * 금칙어 정확 일치를 단어 경계에 따라 나눈다.
+ * - 경계가 분명한 일치('시발 왜 이래', '병신아', '시.발') → 차단
+ * - 다른 단어 속에 묻힌 일치('즉시발송', '아저씨 팔') → 회색 구간(그 부분만 마스킹 + 검토)
+ * - 정규화 사본 일치('씨빨')와 우회 표기('sh!t', 'qudtls', 'ㅆㅂ') → 차단
+ * 회색 구간도 단어는 가리므로 욕설 노출은 늘지 않고, 정상 메시지가 통째로 사라지는 경우만 줄어든다.
+ */
+export const findExactProfanityTiers = (
+  text: string,
+  words: ActiveBannedWord[]
+): ExactProfanityResult => {
+  const covered = coverAllowlistedSpans(text);
+  const targets = uniqueNonEmpty(
+    words.flatMap((item) => [item.word, item.normalizedWord])
+  );
+  const ambiguous: TextRange[] = [];
+
+  for (const word of targets) {
+    for (const match of covered.matchAll(toFlexibleProfanityPattern(word))) {
+      const start = match.index ?? 0;
+      const end = start + match[0].length;
+      if (!isAmbiguousBoundary(covered, start, end)) {
+        return { block: true, suspected: [] };
+      }
+      ambiguous.push({ start, end });
+    }
+  }
+
+  // 애매한 구간을 덮은 사본으로 나머지 검사를 한다 (같은 글자를 정규화 비교에서 다시 차단하지 않도록)
+  let rest = covered;
+  for (const range of ambiguous) {
+    rest =
+      rest.slice(0, range.start) +
+      '|'.repeat(range.end - range.start) +
+      rest.slice(range.end);
+  }
+
+  const normalizedRest = normalizeForProfanityMatch(rest);
+  const hasNormalizedMatch = targets.some((word) => {
+    const normalizedWord = normalizeForProfanityMatch(word);
+    return (
+      normalizedWord.length >= 2 && normalizedRest.includes(normalizedWord)
+    );
+  });
+  if (hasNormalizedMatch || containsEvasiveProfanity(rest, targets)) {
+    return { block: true, suspected: [] };
+  }
+
+  return { block: false, suspected: mergeOverlappingRanges(ambiguous) };
 };
 
 /** 유사도 검사 후보 토큰. 허용어 구간을 지운 뒤 뽑고, 자모-only·한 글자는 패턴에서 제외된다. */

@@ -1,0 +1,755 @@
+{
+  "_comment": "4차 홀드아웃 h2(150문장). 정확 일치 경계 처리·우회 표기 규칙을 정한 뒤 별도 세션에서 작성(원룸 자취 대학생, 은어·필터 우회). 한 번만 측정하고, 이 세트를 보고 규칙을 고치지 않는다.",
+  "cases": [
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "아 씨발 짐 왜케 많냐"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "기사님 존나 빠르시네요 ㄷㄷ"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "이 병신 같은 엘베 또 고장남"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "지랄하지 말고 시간 맞춰 오세요"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "미친놈아 박스 던지지 마"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "개새끼야 냉장고 긁혔잖아"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "그냥 꺼져 견적 안 받아"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "닥쳐 내가 알아서 할게"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "또라이냐 왜 문을 막아"
+    },
+    {
+      "label": "profanity",
+      "group": "목록 그대로",
+      "text": "좆같네 진짜 계단 5층이라니"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "씨.발 이삿짐 언제 다 싸냐"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "아 시 발 테이프 다 떨어짐"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "병-신같이 왜 그걸 깨먹어요"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "존*나 비싸네 견적 실화?"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "지_랄 좀 그만하세요 기사님"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "개.새.끼 박스 밟지마"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "미@친 가격 보소"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "닥/쳐 그냥 옮기기나 해"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "꺼 져 너랑 거래 안 함"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "좆~같은 원룸 드디어 탈출"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "씹 새 끼 왜 연락 씹어"
+    },
+    {
+      "label": "profanity",
+      "group": "구분자 삽입",
+      "text": "염.병 하네 진짜"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씨빨 박스가 안 닫혀"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씨1발 엘베 점검중이래"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "시12발 보증금 언제 줘"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "병싄같이 일하시네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "지럴하지마셈"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "존니 무겁네 이 책상"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "개쉐끼야 약속시간 지켜"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "개섀끼 또 늦네"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "미칀 견적 30만원?"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "닥쵸 좀"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "꺼저 이 사기꾼아"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "좃같네 진짜 주차 안 됨"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "씌발 냉장고 문 떨어짐"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "뷩신아 그것도 못 들어?"
+    },
+    {
+      "label": "profanity",
+      "group": "철자·숫자 변형",
+      "text": "썅놈아 왜 소리질러"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "tlqkf 짐 언제 다 싸"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "qudtls아 그걸 왜 버려"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "wlfkf 하지마요"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "whssk 덥네 오늘"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "rotoRl 연락 좀 받아"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "alcls 가격 장난함?"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "ssibal 테이프 끊김"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "what the f*ck 박스 다 젖음"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "sh1t 열쇠 두고 나옴"
+    },
+    {
+      "label": "profanity",
+      "group": "영문·자판 변형",
+      "text": "s1bal 기사님 어디세요"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅅㅂ 짐이 끝이 없네"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅂㅅ같이 주소 틀림"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅈㄹ 좀 그만해요"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅁㅊ 견적 개비싸"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅈㄴ 피곤함 이사 끝"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅄ인가 왜 연락이 없어"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅆㅂㄹㅁ 시간 안 지키네"
+    },
+    {
+      "label": "profanity",
+      "group": "초성·축약",
+      "text": "ㅅㅂㄴ아 박스 다 깨짐"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "안녕하세요 혹시 지금 채팅 가능하세요?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "넵 확인했습니다 감사해요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "오늘 날씨 진짜 좋네요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "시험 끝나서 드디어 이사해요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "룸메가 먼저 나가서 혼자 짐 싸는 중"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "점심 드셨어요?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "잠깐 화장실 다녀올게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "학교 앞이라 길이 좀 복잡해요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "저 지금 수업 중이라 이따 연락드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "내일 비 온다던데 괜찮을까요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "고생 많으셨습니다!"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "친구가 도와주러 온대요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "혹시 주말에도 일하세요?"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "네네 천천히 오셔도 돼요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "편의점에서 음료 사다 놓을게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "기숙사 들어가기 전에 잠깐 짐 맡겨요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "아 그렇군요 알겠습니다"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "다음에 또 이용할게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "혹시 카드 결제 되나요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "문 앞에 도착하면 전화 주세요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "오늘 하루 종일 집에 있어요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "그럼 그때 뵐게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "후기 꼭 남길게요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "엄마가 같이 계실 거예요"
+    },
+    {
+      "label": "clean",
+      "group": "일반 대화",
+      "text": "감사합니다 좋은 하루 되세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "주소 수정해서 다시 발송해 드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 발 다치신 거 아니죠?"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "시간 다시 바꿔주세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 바로 올라오시면 돼요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "안 쓰는 의자는 중고로 다시 팔 거예요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "테이프가 다시 벌어졌어요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "와인병 신문지로 싸주세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "기존 나무 선반은 두고 갈게요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "새로 사귄 취미 친구가 도와준대요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "보일러 불이 꺼져 있어서 추워요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "시험이 코앞에 닥쳐서 바빠요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "서랍 뒤져보니 열쇠 있었어요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "시험 때문에 죽어라 공부했어요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "언니 미리 내려가 있을게"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "냉장고에 호로요이 남은 거 드세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "친구가 또 라이브 켰어요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "울릉도 호박엿 먹어 보세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "봉투 두 개 쓰레기장에 뒀어요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "조별과제 2조까지 발표 끝남"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "언니 엄마한테 물어보고 알려줄게"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 팔 괜찮으세요?"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "아저씨 벌써 도착하셨어요?"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "이불 한 개 같은 박스에 넣어주세요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "저금통 두 개 돼지 모양이에요"
+    },
+    {
+      "label": "clean",
+      "group": "헷갈리는 정상어",
+      "text": "선착순 1등 신청 성공했어요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "원룸 짐이라 1톤 트럭이면 충분할까요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "냉장고랑 세탁기는 옵션이라 안 가져가요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "견적 조금만 조정 가능할까요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "엘리베이터 없는 건물이에요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "반포장 이사로 부탁드려요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "책이랑 옷 위주라 박스가 좀 많아요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "침대 프레임 분해해 주시나요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "도착지 건물 앞에 주차 가능해요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "계약금은 언제 보내면 될까요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "잔금은 이사 끝나고 드리면 되죠?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "사다리차 필요할까요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "전자레인지 하나 추가돼도 괜찮나요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "출발지 주소 앱에 등록해뒀어요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "짐 사진 몇 장 보내드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "혹시 포장 박스도 제공되나요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "기사님 혼자 오시는 건가요?"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "이사 날짜 하루만 미룰 수 있을까요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "관리실에 엘베 사용 신청해둘게요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "견적 확정되면 예약 버튼 누를게요"
+    },
+    {
+      "label": "clean",
+      "group": "이사·거래 대화",
+      "text": "깨지기 쉬운 그릇은 따로 표시해 둘게요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅋㅋㅋ 짐 생각보다 많네요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "넵 ㅇㅋ 그때 봬요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅎㅎ 감사합니다"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅠㅠ 비 와서 걱정이에요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㄱㄱ 지금 내려갈게요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅇㅇ 맞아요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅋㅋ 룸메가 테트리스처럼 쌓아둠"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㄴㄴ 괜찮아요 제가 들게요"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "헐 ㄷㄷ 벌써 오셨어요?"
+    },
+    {
+      "label": "clean",
+      "group": "자모 일상 표현",
+      "text": "ㅇㅈ 이 가격이면 혜자죠"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "토요일 오전 9시에 와주세요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "견적 25만원 맞죠?"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "3층인데 엘베 없어요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "12월 28일로 예약할게요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "박스 15개 정도 나올 것 같아요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "2시 30분쯤 도착 예정이에요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "거리는 약 8km 정도예요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "출발지 4층 도착지 2층이에요"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "추가 요금 3만원 괜찮습니다"
+    },
+    {
+      "label": "clean",
+      "group": "숫자 포함 정상",
+      "text": "1월 2일 오후 1시 가능할까요"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "혹시 schedule 변경 가능할까요?"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "OK 그럼 그 시간에 봬요"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "짐 list 정리해서 보내드릴게요"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "오늘 delivery 많으신가요?"
+    },
+    {
+      "label": "clean",
+      "group": "영문 섞인 정상",
+      "text": "thank you 기사님 덕분에 살았어요"
+    }
+  ]
+}
