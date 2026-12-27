@@ -380,9 +380,21 @@ const createCommunityChatRoom = async (
     return toExistingRoomResult(existingRoom, false);
   }
 
-  // 방+참여자를 한 트랜잭션으로 묶고, 잠금 없이 생성 직전 재조회로 레이스를 완화한다. (#265)
+  // 아직 없는 방은 잠글 수 없으므로 부모인 게시글 행을 잠근 뒤 같은 tx에서 재조회한다.
+  // 잠금 없이 재조회만 하면 동시 요청이 모두 "방 없음"을 보고 방을 여러 개 만든다.
   const txResult = await runAuditedTransaction(
     async (tx) => {
+      const lockedPost =
+        await chatRepository.findFurnitureSharePostByIdForUpdate(post.id, tx);
+
+      if (!lockedPost) {
+        throw new AppError('POST_NOT_FOUND');
+      }
+
+      if (lockedPost.isCompleted === true) {
+        throw new AppError('INVALID_REQUEST', '나눔이 완료된 게시글입니다.');
+      }
+
       const roomAfterCheck =
         await chatRepository.findRoomByCommunityPostAndParticipants(
           {
