@@ -6,6 +6,7 @@ import * as chatRepository from '../repositories/chat.repository';
 import { getChatIo } from '../sockets';
 import type {
   ChatMessagePayload,
+  ChatMessageUpdatedPayload,
   ChatPartnerLeftPayload,
   ChatReadPayload,
 } from '../sockets/socket.types';
@@ -72,6 +73,33 @@ export const emitChatMessageCreated = async (
     }
   } catch (error) {
     console.error('[chat-socket] emitChatMessageCreated failed', error);
+  }
+};
+
+/**
+ * 가림이 풀린 메시지를 보낸 사람과 받는 사람 화면에 바로 반영한다.
+ * Socket.IO 미초기화·알림 실패는 검토 결과에 영향을 주지 않는다.
+ */
+export const emitChatMessageUpdated = async (
+  payload: ChatMessageUpdatedPayload
+): Promise<void> => {
+  try {
+    const io = getChatIo();
+    if (!io) {
+      return;
+    }
+
+    const participantIds = await chatRepository.findActiveParticipantIds(
+      payload.roomId
+    );
+    for (const participantId of participantIds) {
+      io.to(toUserSocketRoom(participantId)).emit(
+        CHAT_SOCKET_SERVER_EVENTS.MESSAGE_UPDATED,
+        payload
+      );
+    }
+  } catch (error) {
+    console.error('[chat-socket] emitChatMessageUpdated failed', error);
   }
 };
 

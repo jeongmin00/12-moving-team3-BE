@@ -301,6 +301,14 @@ export const ERROR_CODES = {
     status: 404,
     message: '존재하지 않는 채팅방입니다.',
   },
+  ADMIN_CHAT_MESSAGE_NOT_FOUND: {
+    status: 404,
+    message: '존재하지 않는 메시지입니다.',
+  },
+  ADMIN_CHAT_REVIEW_NOT_PENDING: {
+    status: 409,
+    message: '검토 대상이 아니거나 이미 검토한 메시지입니다.',
+  },
   ADMIN_REPORT_NOT_FOUND: {
     status: 404,
     message: '존재하지 않는 신고입니다.',

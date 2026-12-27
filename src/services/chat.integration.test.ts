@@ -26,12 +26,14 @@ describe(
     let prisma: typeof import('../lib/prisma').prisma;
     let chatRoomService: typeof import('./chat-room.service');
     let chatMessageService: typeof import('./chat-message.service');
+    let adminChatService: typeof import('./admin-chat.service');
     let chatRepository: typeof import('../repositories/chat-room.repository');
 
     before(() => {
       ({ prisma } = require('../lib/prisma'));
       chatRoomService = require('./chat-room.service');
       chatMessageService = require('./chat-message.service');
+      adminChatService = require('./admin-chat.service');
       chatRepository = require('../repositories/chat-room.repository');
     });
 
@@ -273,6 +275,92 @@ describe(
         received.sort((a, b) => a - b),
         ids.slice(2)
       );
+    });
+
+    describe('욕설 의심 메시지 검토', () => {
+      const createAdmin = () =>
+        prisma.adminUser.create({
+          data: {
+            email: `${randomUUID()}@admin.local`,
+            passwordHash: 'x',
+            name: '관리자',
+          },
+        });
+
+      const sendSuspected = async (content: string) => {
+        const { customer, roomId } = await createRoom();
+        const sent = await chatMessageService.sendChatMessage(
+          customer,
+          roomId,
+          {
+            messageType: 'TEXT',
+            content,
+          }
+        );
+        return { sent, admin: await createAdmin() };
+      };
+
+      it('정상으로 판단하면 욕설 가림만 풀고 전화번호는 계속 가린다', async () => {
+        const { sent, admin } = await sendSuspected(
+          '즉시발송 되나요 010-1234-5678'
+        );
+        assert.ok(sent.content.includes('*'));
+
+        const result = await adminChatService.reviewAdminChatMessage({
+          messageId: sent.messageId,
+          adminId: admin.id,
+          decision: 'RESTORED',
+        });
+
+        assert.equal(result.content, '즉시발송 되나요 [전화번호]');
+        const saved = await prisma.chatMessage.findUniqueOrThrow({
+          where: { id: sent.messageId },
+          include: { rawLog: true },
+        });
+        assert.equal(saved.content, '즉시발송 되나요 [전화번호]');
+        assert.equal(saved.rawLog?.needsReview, false);
+        assert.equal(saved.rawLog?.reviewedBy, admin.id);
+      });
+
+      it('욕설로 판단하면 가린 상태를 유지하고 검토 목록에서 뺀다', async () => {
+        const { sent, admin } = await sendSuspected('즉시발송 되나요');
+        const inList = async () =>
+          (await adminChatService.getAdminChatReviews({ limit: 100 })).messages
+            .map((m) => m.id)
+            .includes(sent.messageId);
+        assert.equal(await inList(), true);
+
+        const result = await adminChatService.reviewAdminChatMessage({
+          messageId: sent.messageId,
+          adminId: admin.id,
+          decision: 'KEPT',
+        });
+
+        assert.equal(result.content, sent.content);
+        assert.equal(await inList(), false);
+      });
+
+      it('관리자 둘이 동시에 처리해도 한 명만 성공한다', async () => {
+        const { sent, admin } = await sendSuspected('즉시발송 되나요');
+        const other = await createAdmin();
+
+        const results = await Promise.allSettled([
+          adminChatService.reviewAdminChatMessage({
+            messageId: sent.messageId,
+            adminId: admin.id,
+            decision: 'RESTORED',
+          }),
+          adminChatService.reviewAdminChatMessage({
+            messageId: sent.messageId,
+            adminId: other.id,
+            decision: 'KEPT',
+          }),
+        ]);
+
+        assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+        const failed = results.find((r) => r.status === 'rejected');
+        assert.equal(failed?.reason.code, 'ADMIN_CHAT_REVIEW_NOT_PENDING');
+      });
     });
   }
 );
