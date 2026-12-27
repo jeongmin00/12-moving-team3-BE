@@ -47,7 +47,8 @@ export interface FilterUserTextDeps {
   searchSimilarBannedWords?: (
     queryEmbedding: number[]
   ) => Promise<SimilarBannedWord[]>;
-  embed?: (texts: string | string[]) => Promise<number[][]>;
+  /** 벡터를 구하지 못한 텍스트 자리는 undefined다(API 장애 중 캐시 미스). */
+  embed?: (texts: string[]) => Promise<Array<number[] | undefined>>;
   /** 회색 구간 하한(검토 하한). 이 값 이상이면 최소 마스킹한다. */
   similarityThreshold?: number;
   /** 차단 하한. 이 값 이상이면 메시지를 차단한다. */

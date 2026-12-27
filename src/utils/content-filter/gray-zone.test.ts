@@ -61,6 +61,21 @@ describe('collectSimilarityCandidateSpans', () => {
 });
 
 describe('filterUserText 회색 구간', () => {
+  it('임베딩을 구하지 못한 단어가 있어도 나머지 단어는 검사한다', async () => {
+    const deps = withScores({ 쓉알: 0.62 });
+    const result = await filterUserText(
+      '아 쓉알 늦네',
+      { maskPhone: true, maskAccount: true, maskProfanity: true },
+      {
+        ...deps,
+        embed: async (texts: string[]) =>
+          texts.map((token) => (token === '쓉알' ? [0.62] : undefined)),
+      }
+    );
+
+    assert.equal(result.maskedContent, '아 ** 늦네');
+  });
+
   it('차단 하한 이상이면 block', async () => {
     const result = await filterWithScores('아 쓉알 늦네', { 쓉알: 0.75 });
 
