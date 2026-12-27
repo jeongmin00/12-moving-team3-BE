@@ -12,6 +12,7 @@ import type {
   SimilarBannedWord,
 } from '../../repositories/banned-word.repository';
 import { embed } from '../embeddings.util';
+import { createCachedEmbed } from './embedding-cache.util';
 import { latinKeystrokesToHangul } from './keyboard-layout.util';
 import {
   coverAllowlistedSpans,
@@ -31,6 +32,9 @@ const SIMILARITY_TOKEN_PATTERN = /[가-힣a-zA-Z0-9]{2,12}/g;
 
 /** Exact에서 글자 사이에 허용하는 우회 구분자 (! ~ 포함) */
 const PROFANITY_SEPARATOR_CLASS = '[\\s._@#$%^&*()!~\\-]*';
+
+/** 서버 프로세스가 공유하는 단어 임베딩 캐시 */
+const cachedEmbed = createCachedEmbed(embed);
 
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -357,7 +361,7 @@ export const findSimilarityProfanityTiers = async (
     return empty;
   }
 
-  const embedFn = deps.embed ?? embed;
+  const embedFn = deps.embed ?? cachedEmbed;
   const searchFn =
     deps.searchSimilarBannedWords ??
     ((queryEmbedding: number[]) =>
@@ -366,7 +370,8 @@ export const findSimilarityProfanityTiers = async (
         limit: BANNED_WORD_SIMILARITY_TOP_K,
       }));
 
-  let vectors: number[][];
+  // API 장애 중 캐시에 없는 단어는 undefined로 와서 아래에서 건너뛴다.
+  let vectors: Array<number[] | undefined>;
   try {
     vectors = await embedFn(spans.map((span) => span.token));
   } catch (error) {
@@ -462,7 +467,7 @@ export const findSimilarityProfanity = async (
         limit: BANNED_WORD_SIMILARITY_TOP_K,
       }));
 
-  let vectors: number[][];
+  let vectors: Array<number[] | undefined>;
   try {
     vectors = await embedFn(candidates);
   } catch (error) {

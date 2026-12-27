@@ -8,15 +8,21 @@ import type {
   AdminChatMessagesResultDto,
   AdminChatMessageSenderDto,
   AdminChatParticipantDto,
+  AdminChatReviewResultDto,
 } from '../dtos/admin-chat.dto';
+import { runAuditedTransaction } from '../lib/audit-context';
 import {
   buildAdminChatListWhere,
+  completeMessageReview,
   findAdminChatFirst,
   findAdminChatLastMessagesByRoomIds,
   findAdminChatMessagesByCursor,
   findAdminChatRoomDetail,
   findAdminChatRoomId,
   findAdminChatRoomsWithCount,
+  findMessageForReview,
+  findPendingReviewMessagesByCursor,
+  updateMessageContent,
   type AdminChatLastMessageRow,
   type AdminChatListRow,
   type AdminChatMessageRow,
@@ -25,10 +31,14 @@ import type {
   AdminChatDetailQuery,
   AdminChatListQuery,
   AdminChatMessagesQuery,
+  AdminChatReviewBody,
+  AdminChatReviewListQuery,
 } from '../schemas/admin-chat.schema';
 import { buildCursorPaginationMeta } from '../utils/cursor-pagination.util';
 import { toAttachmentViewUrls } from '../utils/chat-attachment.util';
 import { AppError } from '../utils/app.error';
+import { filterUserText } from '../utils/content-filter';
+import { emitChatMessageUpdated } from './chat-socket.service';
 
 /** 목록·상세가 공유하는 참여자 row (동일 participant select) */
 type AdminChatParticipantRow = AdminChatListRow['participants'][number];
@@ -307,5 +317,81 @@ export const getAdminChatMessages = async (
   return {
     messages: messageItems,
     meta: buildCursorPaginationMeta(hasNext, oldestMessage?.id),
+  };
+};
+
+/** 욕설 의심으로 가려져 검토를 기다리는 메시지 목록 */
+export const getAdminChatReviews = async (
+  query: AdminChatReviewListQuery
+): Promise<AdminChatMessagesResultDto> => {
+  const { messages, hasNext } = await findPendingReviewMessagesByCursor(query);
+  const messageItems = await Promise.all(messages.map(toAdminChatMessageDto));
+
+  return {
+    messages: messageItems,
+    meta: buildCursorPaginationMeta(
+      hasNext,
+      messageItems[messageItems.length - 1]?.id
+    ),
+  };
+};
+
+/**
+ * 욕설 의심 메시지를 검토한다.
+ * - RESTORED: 욕설 가림만 푼다. 원문을 그대로 되돌리면 함께 가려졌던 전화·계좌번호까지
+ *   드러나므로, 욕설 검사만 끄고 연락처 필터는 다시 적용한 내용으로 바꾼다.
+ * - KEPT: 가린 상태를 유지하고 검토만 끝낸다.
+ */
+export const reviewAdminChatMessage = async (params: {
+  messageId: number;
+  adminId: number;
+  decision: AdminChatReviewBody['decision'];
+}): Promise<AdminChatReviewResultDto> => {
+  const { messageId, adminId, decision } = params;
+
+  const result = await runAuditedTransaction(async (tx) => {
+    const message = await findMessageForReview(messageId, tx);
+    if (!message) {
+      throw new AppError('ADMIN_CHAT_MESSAGE_NOT_FOUND');
+    }
+
+    const completed = await completeMessageReview(
+      { messageId, adminId, decision, reviewedAt: new Date() },
+      tx
+    );
+    if (!completed || !message.rawLog) {
+      throw new AppError('ADMIN_CHAT_REVIEW_NOT_PENDING');
+    }
+
+    if (decision === 'KEPT') {
+      return message;
+    }
+
+    const { maskedContent, isFiltered } = await filterUserText(
+      message.rawLog.rawContent,
+      { maskProfanity: false }
+    );
+    await updateMessageContent(
+      messageId,
+      { content: maskedContent, isFiltered },
+      tx
+    );
+    return { ...message, content: maskedContent, isFiltered };
+  });
+
+  if (decision === 'RESTORED') {
+    await emitChatMessageUpdated({
+      roomId: result.roomId,
+      messageId,
+      content: result.content,
+      isFiltered: result.isFiltered,
+    });
+  }
+
+  return {
+    messageId,
+    decision,
+    content: result.content,
+    isFiltered: result.isFiltered,
   };
 };

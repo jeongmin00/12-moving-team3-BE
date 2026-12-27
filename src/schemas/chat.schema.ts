@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { CHAT_ATTACHMENT_MAX_COUNT } from '../constants/chat-attachment.constants';
-import { chatMessagesQuerySchema } from './chat-messages-query.schema';
+import {
+  chatMessagesQuerySchema,
+  decimalIntQuerySchema,
+} from './chat-messages-query.schema';
 
 /** POST /api/chat/rooms — 견적(GENERAL·DESIGNATED) 채팅방 생성 body */
 const createEstimateChatRoomBodySchema = z.object({
@@ -42,9 +45,14 @@ export type ChatRoomIdParams = z.infer<typeof chatRoomIdParamsSchema>;
 
 /**
  * GET /api/chat/rooms/:roomId/messages 쿼리 스키마.
- * 공통 chatMessagesQuerySchema를 명시적으로 재사용한다.
+ * 공통 before/limit에 재연결용 after를 더한다. 방향이 반대라 함께 쓸 수 없다.
  */
-export const getChatMessagesQuerySchema = chatMessagesQuerySchema;
+export const getChatMessagesQuerySchema = chatMessagesQuerySchema
+  .extend({ after: decimalIntQuerySchema({ min: 1 }).optional() })
+  .refine((query) => query.before === undefined || query.after === undefined, {
+    message: 'before와 after는 함께 사용할 수 없습니다.',
+    path: ['after'],
+  });
 
 export type GetChatMessagesQuery = z.infer<typeof getChatMessagesQuerySchema>;
 
@@ -64,6 +72,9 @@ export const sendChatMessageBodySchema = z.discriminatedUnion('messageType', [
 ]);
 
 export type SendChatMessageBody = z.infer<typeof sendChatMessageBodySchema>;
+
+/** 메시지 전송의 Idempotency-Key 헤더 (선택, UUID) */
+export const idempotencyKeySchema = z.uuid().optional();
 
 /** POST /api/chat/rooms/:roomId/read 요청 body 스키마 */
 export const markChatRoomAsReadBodySchema = z.object({

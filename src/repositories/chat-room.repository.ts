@@ -109,6 +109,29 @@ export const findEstimateRequestByIdForUpdate = async (
   return rows[0] ?? null;
 };
 
+/**
+ * 가구나눔 게시글 행을 FOR UPDATE로 잠근 뒤 조회한다.
+ * 채팅방 신규 생성 직전 상태 재확인용 (트랜잭션 필수).
+ */
+export const findFurnitureSharePostByIdForUpdate = async (
+  postId: number,
+  tx: ChatTransactionClient
+) => {
+  const rows = await tx.$queryRaw<
+    Array<{ id: number; isCompleted: boolean | null }>
+  >`
+    SELECT
+      id,
+      is_completed AS "isCompleted"
+    FROM posts
+    WHERE id = ${postId}
+      AND deleted_at IS NULL
+    FOR UPDATE
+  `;
+
+  return rows[0] ?? null;
+};
+
 /** 지정 견적 요청(EstimateDesignatedMover)을 ID로 조회한다. */
 export const findDesignatedMoverById = async (designatedMoverId: number) => {
   return prisma.estimateDesignatedMover.findUnique({

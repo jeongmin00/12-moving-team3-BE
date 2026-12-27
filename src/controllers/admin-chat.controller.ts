@@ -3,8 +3,12 @@ import type {
   AdminChatDetailQuery,
   AdminChatListQuery,
   AdminChatMessagesQuery,
+  AdminChatReviewBody,
+  AdminChatReviewListQuery,
+  AdminChatReviewParams,
   AdminChatRoomParams,
 } from '../schemas/admin-chat.schema';
+import { getAuthenticatedAdmin } from '../middlewares/auth.middleware';
 import * as adminChatService from '../services/admin-chat.service';
 import { getValidated } from '../utils/validated.util';
 
@@ -54,6 +58,45 @@ export const getAdminChatMessages = async (
     const query = getValidated<AdminChatMessagesQuery>(res, 'query');
 
     const data = await adminChatService.getAdminChatMessages(roomId, query);
+
+    res.status(200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/** 욕설 의심 메시지 검토 목록 조회 */
+export const getAdminChatReviews = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const query = getValidated<AdminChatReviewListQuery>(res, 'query');
+    const data = await adminChatService.getAdminChatReviews(query);
+
+    res.status(200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/** 욕설 의심 메시지 검토 (가림 해제 또는 유지) */
+export const reviewAdminChatMessage = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { messageId } = getValidated<AdminChatReviewParams>(res, 'params');
+    const { decision } = getValidated<AdminChatReviewBody>(res, 'body');
+    const { adminId } = getAuthenticatedAdmin(res);
+
+    const data = await adminChatService.reviewAdminChatMessage({
+      messageId,
+      adminId,
+      decision,
+    });
 
     res.status(200).json({ data });
   } catch (error) {

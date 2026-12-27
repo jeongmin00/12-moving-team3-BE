@@ -1,4 +1,8 @@
-import { Prisma, type MessageType } from '@prisma/client';
+import {
+  Prisma,
+  type ChatMessageReviewDecision,
+  type MessageType,
+} from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import type { AdminChatListQuery } from '../schemas/admin-chat.schema';
 
@@ -284,3 +288,70 @@ export const findAdminChatMessagesByCursor = async (
 
   return { messages, hasNext };
 };
+
+/** 검토를 기다리는 욕설 의심 메시지를 최신순으로 조회한다. */
+export const findPendingReviewMessagesByCursor = async (params: {
+  before?: number;
+  limit: number;
+}): Promise<{ messages: AdminChatMessageRow[]; hasNext: boolean }> => {
+  const rows = await prisma.chatMessage.findMany({
+    where: {
+      rawLog: { is: { needsReview: true } },
+      ...(params.before !== undefined && { id: { lt: params.before } }),
+    },
+    orderBy: { id: 'desc' },
+    take: params.limit + 1,
+    select: adminChatMessageSelect,
+  });
+
+  const hasNext = rows.length > params.limit;
+  return { messages: hasNext ? rows.slice(0, params.limit) : rows, hasNext };
+};
+
+/** 검토할 메시지의 원문을 조회한다. */
+export const findMessageForReview = async (
+  messageId: number,
+  tx: Prisma.TransactionClient
+) =>
+  tx.chatMessage.findUnique({
+    where: { id: messageId },
+    select: {
+      id: true,
+      roomId: true,
+      content: true,
+      isFiltered: true,
+      rawLog: { select: { rawContent: true, needsReview: true } },
+    },
+  });
+
+/**
+ * 검토 결과를 기록한다. 아직 검토 전인 행만 바꾸므로,
+ * 관리자 둘이 동시에 처리해도 한 명만 성공한다. 성공하면 true.
+ */
+export const completeMessageReview = async (
+  params: {
+    messageId: number;
+    adminId: number;
+    decision: ChatMessageReviewDecision;
+    reviewedAt: Date;
+  },
+  tx: Prisma.TransactionClient
+): Promise<boolean> => {
+  const { count } = await tx.chatMessageRawLog.updateMany({
+    where: { messageId: params.messageId, needsReview: true },
+    data: {
+      needsReview: false,
+      reviewDecision: params.decision,
+      reviewedAt: params.reviewedAt,
+      reviewedBy: params.adminId,
+    },
+  });
+  return count === 1;
+};
+
+/** 가림을 푼 내용으로 메시지를 바꾼다. */
+export const updateMessageContent = async (
+  messageId: number,
+  data: { content: string; isFiltered: boolean },
+  tx: Prisma.TransactionClient
+) => tx.chatMessage.update({ where: { id: messageId }, data });

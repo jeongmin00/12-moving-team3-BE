@@ -51,6 +51,14 @@ export interface ChatMessagePayload {
   };
 }
 
+/** 관리자 검토로 내용이 바뀐 메시지. 클라이언트는 같은 messageId의 내용만 바꾼다. */
+export interface ChatMessageUpdatedPayload {
+  roomId: number;
+  messageId: number;
+  content: string;
+  isFiltered: boolean;
+}
+
 export interface ChatReadPayload {
   roomId: number;
   readerId: string;
@@ -88,6 +96,7 @@ export interface ChatClientToServerEvents {
 
 export interface ChatServerToClientEvents {
   'chat:message': (payload: ChatMessagePayload) => void;
+  'chat:message-updated': (payload: ChatMessageUpdatedPayload) => void;
   'chat:read': (payload: ChatReadPayload) => void;
   'chat:unread': (payload: ChatUnreadPayload) => void;
   'chat:partner-left': (payload: ChatPartnerLeftPayload) => void;

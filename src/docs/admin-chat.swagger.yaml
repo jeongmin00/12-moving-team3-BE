@@ -327,6 +327,66 @@ paths:
                   code: INTERNAL_SERVER_ERROR
                   message: 서버 내부 오류가 발생했습니다.
 
+  /api/admin/chats/reviews:
+    get:
+      tags: [Admin Chats]
+      summary: 욕설 의심 메시지 검토 목록
+      description: 욕설 의심으로 일부가 가려져 검토를 기다리는 메시지를 최신순으로 조회합니다. 응답 형식은 관리자 메시지 히스토리와 같습니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: before
+          schema:
+            type: integer
+            minimum: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+      responses:
+        '200':
+          description: 조회 성공
+        '401':
+          description: 관리자 인증 필요
+  /api/admin/chats/reviews/{messageId}:
+    patch:
+      tags: [Admin Chats]
+      summary: 욕설 의심 메시지 검토
+      description: |
+        `RESTORED`는 정상 메시지로 보고 욕설 가림을 풉니다. 함께 가려졌던 전화·계좌번호는 다시 가립니다.
+        `KEPT`는 가린 상태를 유지하고 검토만 끝냅니다.
+        `RESTORED`이면 참여자에게 소켓 `chat:message-updated`(`roomId`, `messageId`, `content`, `isFiltered`)를 발송합니다.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [RESTORED, KEPT]
+      responses:
+        '200':
+          description: 검토 완료
+        '404':
+          description: 존재하지 않는 메시지 (`ADMIN_CHAT_MESSAGE_NOT_FOUND`)
+        '409':
+          description: 검토 대상이 아니거나 이미 검토한 메시지 (`ADMIN_CHAT_REVIEW_NOT_PENDING`)
   /api/admin/chats/{roomId}:
     get:
       tags: [Admin Chats]

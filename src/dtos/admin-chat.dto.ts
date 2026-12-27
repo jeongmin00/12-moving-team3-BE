@@ -1,4 +1,9 @@
-import type { ChatRoomType, MessageType, UserType } from '@prisma/client';
+import type {
+  ChatMessageReviewDecision,
+  ChatRoomType,
+  MessageType,
+  UserType,
+} from '@prisma/client';
 import type { PaginationDto } from './admin-member.dto';
 
 /** 관리자 채팅방 목록 — 참여자 요약 */
@@ -132,4 +137,13 @@ export interface AdminChatMessagesMetaDto {
 export interface AdminChatMessagesResultDto {
   messages: AdminChatMessageDto[];
   meta: AdminChatMessagesMetaDto;
+}
+
+/** 욕설 의심 메시지 검토 결과 */
+export interface AdminChatReviewResultDto {
+  messageId: number;
+  decision: ChatMessageReviewDecision;
+  /** 검토 뒤 사용자에게 보이는 내용 */
+  content: string;
+  isFiltered: boolean;
 }

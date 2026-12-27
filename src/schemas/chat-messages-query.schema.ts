@@ -7,7 +7,10 @@ const DECIMAL_INT_QUERY_STRING = /^\d+$/;
  * Query string → 범위 제한 integer.
  * 문자열 단계에서 10진수 자릿수만 통과시킨 뒤 number로 변환한다.
  */
-const decimalIntQuerySchema = (params: { min: number; max?: number }) => {
+export const decimalIntQuerySchema = (params: {
+  min: number;
+  max?: number;
+}) => {
   let numberSchema = z.number().int().min(params.min);
 
   if (params.max !== undefined) {

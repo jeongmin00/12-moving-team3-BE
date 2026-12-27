@@ -1,4 +1,4 @@
-import { ChatRoomType } from '@prisma/client';
+import { ChatMessageReviewDecision, ChatRoomType } from '@prisma/client';
 import { z } from 'zod';
 import { listQuerySchema } from './admin-list-query.schema';
 import { chatMessagesQuerySchema } from './chat-messages-query.schema';
@@ -47,3 +47,23 @@ export const adminChatMessagesQuerySchema = chatMessagesQuerySchema;
 export type AdminChatMessagesQuery = z.infer<
   typeof adminChatMessagesQuerySchema
 >;
+
+/** 욕설 의심 메시지 검토 목록 Query (최신순 커서) */
+export const adminChatReviewListQuerySchema = chatMessagesQuerySchema;
+
+export type AdminChatReviewListQuery = z.infer<
+  typeof adminChatReviewListQuerySchema
+>;
+
+export const adminChatReviewParamsSchema = z.object({
+  messageId: z.coerce.number().int().positive().max(PRISMA_INT_MAX),
+});
+
+export type AdminChatReviewParams = z.infer<typeof adminChatReviewParamsSchema>;
+
+/** RESTORED: 정상 메시지라 가림을 푼다. KEPT: 욕설이 맞아 그대로 둔다. */
+export const adminChatReviewBodySchema = z.object({
+  decision: z.enum(ChatMessageReviewDecision),
+});
+
+export type AdminChatReviewBody = z.infer<typeof adminChatReviewBodySchema>;

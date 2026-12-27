@@ -6,6 +6,9 @@ import {
   adminChatDetailQuerySchema,
   adminChatListQuerySchema,
   adminChatMessagesQuerySchema,
+  adminChatReviewBodySchema,
+  adminChatReviewListQuerySchema,
+  adminChatReviewParamsSchema,
   adminChatRoomParamsSchema,
 } from '../schemas/admin-chat.schema';
 
@@ -20,6 +23,30 @@ router.get(
     errorCode: 'ADMIN_INVALID_QUERY_PARAM',
   }),
   adminChatController.getAdminChatList
+);
+
+// 욕설 의심 메시지 검토 목록. `/:roomId`보다 먼저 등록해야 상세 조회로 잡히지 않는다
+// (Swagger: src/docs/admin-chat.swagger.yaml)
+router.get(
+  '/reviews',
+  requireAdmin,
+  validateRequest({
+    query: adminChatReviewListQuerySchema,
+    errorCode: 'ADMIN_INVALID_QUERY_PARAM',
+  }),
+  adminChatController.getAdminChatReviews
+);
+
+// 욕설 의심 메시지 검토 (Swagger: src/docs/admin-chat.swagger.yaml)
+router.patch(
+  '/reviews/:messageId',
+  requireAdmin,
+  validateRequest({
+    params: adminChatReviewParamsSchema,
+    body: adminChatReviewBodySchema,
+    errorCode: 'INVALID_REQUEST',
+  }),
+  adminChatController.reviewAdminChatMessage
 );
 
 // 메시지 이력을 `/:roomId`보다 먼저 등록해 경로가 상세 조회로 잡히지 않게 한다
