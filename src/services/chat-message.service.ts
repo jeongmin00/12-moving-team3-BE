@@ -1,4 +1,4 @@
-import type { MessageType, UserType } from '@prisma/client';
+import { Prisma, type MessageType, type UserType } from '@prisma/client';
 import type {
   ChatMessageItem,
   ChatMessagesResult,
@@ -45,6 +45,7 @@ const toIsoString = (date: Date) => date.toISOString();
  * - 활성 참여자만 접근 가능
  * - 가장 최근 joinedAt 이후 메시지만 반환
  * - before(messageId) 이전 메시지를 id 내림차순으로 조회
+ * - after(messageId) 다음 메시지를 조회. 남은 게 있으면 nextCursor를 다시 after로 보낸다
  */
 export const getChatMessages = async (
   authUser: AuthenticatedUser,
@@ -60,6 +61,7 @@ export const getChatMessages = async (
     roomId,
     joinedAt: participation.joinedAt,
     before: query.before,
+    ...(query.after !== undefined && { after: query.after }),
     limit: query.limit,
   });
 
@@ -76,13 +78,17 @@ export const getChatMessages = async (
     }))
   );
 
-  const oldestMessage = messageItems[messageItems.length - 1];
+  // 결과는 항상 최신순이므로 after는 맨 앞, before는 맨 뒤가 다음 커서다.
+  const cursorMessage =
+    query.after !== undefined
+      ? messageItems[0]
+      : messageItems[messageItems.length - 1];
 
   return {
     data: {
       messages: messageItems,
     },
-    meta: buildCursorPaginationMeta(hasNext, oldestMessage?.messageId),
+    meta: buildCursorPaginationMeta(hasNext, cursorMessage?.messageId),
   };
 };
 
@@ -93,24 +99,60 @@ export const getChatMessages = async (
  * - TEXT: 필터 시 안내 문구로 저장, 원문은 rawLog 보관
  * - IMAGE: S3에 업로드된 fileKey(최대 5개)를 검증·저장
  * - 나간 상대는 재참여시켜 목록에 재노출
+ * - idempotencyKey가 같으면 새로 저장하지 않고 처음 저장한 메시지를 돌려준다
  */
 export const sendChatMessage = async (
   authUser: AuthenticatedUser,
   roomId: number,
-  body: SendChatMessageBody
+  body: SendChatMessageBody,
+  idempotencyKey?: string
 ): Promise<ChatMessageItem> => {
-  if (body.messageType === 'IMAGE') {
-    return sendImageMessage(authUser, roomId, body.attachments);
+  const send = () =>
+    body.messageType === 'IMAGE'
+      ? sendImageMessage(authUser, roomId, body.attachments, idempotencyKey)
+      : sendTextMessage(authUser, roomId, body.content, idempotencyKey);
+
+  if (!idempotencyKey) {
+    return send();
   }
 
-  return sendTextMessage(authUser, roomId, body.content);
+  const findSaved = async () => {
+    const saved = await chatRepository.findMessageByIdempotencyKey({
+      roomId,
+      senderId: authUser.userId,
+      idempotencyKey,
+    });
+    return saved ? toChatMessageItem(saved) : null;
+  };
+
+  const saved = await findSaved();
+  if (saved) {
+    return saved;
+  }
+
+  try {
+    return await send();
+  } catch (error) {
+    // 같은 키의 요청이 동시에 오면 유니크 제약이 하나만 저장시킨다. 진 쪽은 저장된 메시지를 돌려준다.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      const winner = await findSaved();
+      if (winner) {
+        return winner;
+      }
+    }
+    throw error;
+  }
 };
 
 /** TEXT 메시지 저장·필터(전화·계좌·욕설 안내 문구)·재참여 처리를 수행한다. */
 const sendTextMessage = async (
   authUser: AuthenticatedUser,
   roomId: number,
-  content: string
+  content: string,
+  idempotencyKey?: string
 ): Promise<ChatMessageItem> => {
   const { maskedContent, isFiltered, rawContent, decision } =
     await filterChatContent(content);
@@ -129,6 +171,7 @@ const sendTextMessage = async (
       senderId: authUser.userId,
       content: maskedContent,
       isFiltered,
+      idempotencyKey,
       ...(isFiltered && { rawContent, filterReasonCodes, needsReview }),
     });
   });
@@ -153,7 +196,8 @@ const sendTextMessage = async (
 const sendImageMessage = async (
   authUser: AuthenticatedUser,
   roomId: number,
-  attachments: string[]
+  attachments: string[],
+  idempotencyKey?: string
 ): Promise<ChatMessageItem> => {
   // S3 메타데이터 조회로 객체 존재/크기/MIME을 유추할 수 있으므로 권한을 먼저 확인한다.
   await assertCanSendMessage(prisma, roomId, authUser.userId);
@@ -210,6 +254,7 @@ const sendImageMessage = async (
       roomId,
       senderId: authUser.userId,
       attachments: resolvedAttachments,
+      idempotencyKey,
     });
   });
 

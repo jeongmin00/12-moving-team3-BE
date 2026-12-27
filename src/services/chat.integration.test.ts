@@ -25,11 +25,13 @@ describe(
   () => {
     let prisma: typeof import('../lib/prisma').prisma;
     let chatRoomService: typeof import('./chat-room.service');
+    let chatMessageService: typeof import('./chat-message.service');
     let chatRepository: typeof import('../repositories/chat-room.repository');
 
     before(() => {
       ({ prisma } = require('../lib/prisma'));
       chatRoomService = require('./chat-room.service');
+      chatMessageService = require('./chat-message.service');
       chatRepository = require('../repositories/chat-room.repository');
     });
 
@@ -90,7 +92,9 @@ describe(
 
       it('잠금을 빼면 방이 여러 개 생긴다 (잠금이 필요한 이유)', async () => {
         const mutable = chatRepository as {
-          -readonly [K in keyof typeof chatRepository]: (typeof chatRepository)[K];
+          -readonly [
+            K in keyof typeof chatRepository
+          ]: (typeof chatRepository)[K];
         };
         const original = mutable.findEstimateRequestByIdForUpdate;
         mutable.findEstimateRequestByIdForUpdate = async (id, tx) =>
@@ -135,11 +139,140 @@ describe(
           );
 
           assert.equal(
-            await prisma.chatRoom.count({ where: { communityPostId: post.id } }),
+            await prisma.chatRoom.count({
+              where: { communityPostId: post.id },
+            }),
             1
           );
         }
       });
+    });
+
+    /** 고객과 기사님이 들어온 채팅방 */
+    const createRoom = async () => {
+      const customer = await createUser('CUSTOMER');
+      const mover = await createUser('MOVER');
+      const request = await createEstimateRequest(customer.userId);
+      const room = await chatRoomService.createChatRoom(customer, {
+        roomType: 'GENERAL',
+        moverId: mover.userId,
+        estimateRequestId: request.id,
+      });
+      return { customer, mover, roomId: room.data.roomId };
+    };
+
+    describe('메시지 중복 전송 방지', () => {
+      const text = (content: string) =>
+        ({ messageType: 'TEXT', content }) as const;
+
+      it('같은 키로 다시 보내면 처음 저장한 메시지를 돌려준다', async () => {
+        const { customer, roomId } = await createRoom();
+        const key = randomUUID();
+
+        const first = await chatMessageService.sendChatMessage(
+          customer,
+          roomId,
+          text('내일 오전 가능할까요'),
+          key
+        );
+        const retried = await chatMessageService.sendChatMessage(
+          customer,
+          roomId,
+          text('내일 오전 가능할까요'),
+          key
+        );
+
+        assert.equal(retried.messageId, first.messageId);
+        assert.equal(await prisma.chatMessage.count({ where: { roomId } }), 1);
+      });
+
+      it('같은 키로 동시에 보내도 한 번만 저장한다', async () => {
+        for (let round = 0; round < ROUNDS; round += 1) {
+          const { customer, roomId } = await createRoom();
+          const key = randomUUID();
+
+          const results = await Promise.all(
+            Array.from({ length: CONCURRENT_REQUESTS }, () =>
+              chatMessageService.sendChatMessage(
+                customer,
+                roomId,
+                text('짐이 많아요'),
+                key
+              )
+            )
+          );
+
+          assert.equal(
+            await prisma.chatMessage.count({ where: { roomId } }),
+            1
+          );
+          assert.equal(new Set(results.map((r) => r.messageId)).size, 1);
+        }
+      });
+
+      it('키가 없거나 다르면 각각 저장하고, 다른 사람의 같은 키와 섞이지 않는다', async () => {
+        const { customer, mover, roomId } = await createRoom();
+        const key = randomUUID();
+
+        await chatMessageService.sendChatMessage(customer, roomId, text('네'));
+        await chatMessageService.sendChatMessage(customer, roomId, text('네'));
+        await chatMessageService.sendChatMessage(
+          customer,
+          roomId,
+          text('네'),
+          key
+        );
+        const byMover = await chatMessageService.sendChatMessage(
+          mover,
+          roomId,
+          text('확인했습니다'),
+          key
+        );
+
+        assert.equal(byMover.senderId, mover.userId);
+        assert.equal(await prisma.chatMessage.count({ where: { roomId } }), 4);
+      });
+    });
+
+    it('after로 놓친 메시지를 빠짐없이 이어 받는다', async () => {
+      const { customer, mover, roomId } = await createRoom();
+      const ids: number[] = [];
+      for (let index = 0; index < 8; index += 1) {
+        const sent = await chatMessageService.sendChatMessage(
+          customer,
+          roomId,
+          {
+            messageType: 'TEXT',
+            content: `메시지 ${index}`,
+          }
+        );
+        ids.push(sent.messageId);
+      }
+
+      // 두 번째 메시지까지 받고 연결이 끊긴 상황
+      const received: number[] = [];
+      let after = ids[1]!;
+      for (;;) {
+        const page = await chatMessageService.getChatMessages(mover, roomId, {
+          after,
+          limit: 4,
+        });
+        const pageIds = page.data.messages.map((m) => m.messageId);
+        assert.deepEqual(
+          pageIds,
+          [...pageIds].sort((a, b) => b - a)
+        );
+        received.push(...pageIds);
+        if (!page.meta.hasNext || page.meta.nextCursor === null) {
+          break;
+        }
+        after = page.meta.nextCursor;
+      }
+
+      assert.deepEqual(
+        received.sort((a, b) => a - b),
+        ids.slice(2)
+      );
     });
   }
 );

@@ -2,6 +2,27 @@ import { Prisma, type MessageType } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import type { ChatTransactionClient } from './chat.repository.types';
 
+/** 메시지 응답 DTO를 만드는 데 필요한 필드 */
+const chatMessageItemSelect = {
+  id: true,
+  senderId: true,
+  content: true,
+  messageType: true,
+  isFiltered: true,
+  createdAt: true,
+  sender: {
+    select: {
+      userType: true,
+    },
+  },
+  attachments: {
+    orderBy: { id: 'asc' as const },
+    select: {
+      fileKey: true,
+    },
+  },
+} satisfies Prisma.ChatMessageSelect;
+
 interface RoomLastMessage {
   messageId: number;
   senderId: string;
@@ -14,6 +35,8 @@ interface FindMessagesByRoomCursorParams {
   roomId: number;
   joinedAt: Date;
   before?: number;
+  /** 이 메시지 다음부터 조회 (재연결 후 놓친 메시지 채우기) */
+  after?: number;
   limit: number;
 }
 
@@ -27,6 +50,7 @@ interface CreateTextMessageData {
   filterReasonCodes?: string[];
   /** 회색 구간(욕설 의심)으로 마스킹된 메시지인지 */
   needsReview?: boolean;
+  idempotencyKey?: string;
 }
 
 interface CreateImageMessageAttachment {
@@ -38,6 +62,7 @@ interface CreateImageMessageData {
   roomId: number;
   senderId: string;
   attachments: CreateImageMessageAttachment[];
+  idempotencyKey?: string;
 }
 
 interface FindMessageInRoomAfterJoinedAtParams {
@@ -111,7 +136,9 @@ export const findLastMessagesByRooms = async (
 /**
  * 채팅방 메시지를 roomId+id 커서로 조회한다.
  * - joinedAt 이후 메시지만 포함
- * - id 내림차순, limit+1건 조회로 hasNext 판단
+ * - before: 이전 메시지를 최신순으로 limit건
+ * - after: 다음 메시지를 오래된 순으로 limit건 (놓친 구간을 빈틈없이 이어 받기 위함)
+ * - 어느 쪽이든 결과는 id 내림차순, limit+1건 조회로 hasNext 판단
  */
 export const findMessagesByRoomCursor = async (
   params: FindMessagesByRoomCursorParams
@@ -123,35 +150,36 @@ export const findMessagesByRoomCursor = async (
       ...(params.before !== undefined && {
         id: { lt: params.before },
       }),
+      ...(params.after !== undefined && {
+        id: { gt: params.after },
+      }),
     },
-    orderBy: { id: 'desc' },
+    orderBy: { id: params.after !== undefined ? 'asc' : 'desc' },
     take: params.limit + 1,
-    select: {
-      id: true,
-      senderId: true,
-      content: true,
-      messageType: true,
-      isFiltered: true,
-      createdAt: true,
-      sender: {
-        select: {
-          userType: true,
-        },
-      },
-      attachments: {
-        orderBy: { id: 'asc' },
-        select: {
-          fileKey: true,
-        },
-      },
-    },
+    select: chatMessageItemSelect,
   });
 
   const hasNext = rows.length > params.limit;
   const messages = hasNext ? rows.slice(0, params.limit) : rows;
 
-  return { messages, hasNext };
+  return {
+    messages: params.after !== undefined ? messages.reverse() : messages,
+    hasNext,
+  };
 };
+
+/** 같은 중복 방지 키로 이미 저장된 메시지를 조회한다. */
+export const findMessageByIdempotencyKey = async (params: {
+  roomId: number;
+  senderId: string;
+  idempotencyKey: string;
+}) => {
+  return prisma.chatMessage.findUnique({
+    where: { roomId_senderId_idempotencyKey: params },
+    select: chatMessageItemSelect,
+  });
+};
+
 /**
  * 나간 상대(활성 참여 row 없음)를 재참여시킨다.
  * 이전 leftAt row는 유지하고, leftAt IS NULL인 새 row만 생성한다.
@@ -262,6 +290,7 @@ export const createTextMessage = async (
       content: data.content,
       messageType: 'TEXT',
       isFiltered: data.isFiltered,
+      idempotencyKey: data.idempotencyKey,
       ...(data.isFiltered &&
         data.rawContent !== undefined && {
           rawLog: {
@@ -273,25 +302,7 @@ export const createTextMessage = async (
           },
         }),
     },
-    select: {
-      id: true,
-      senderId: true,
-      content: true,
-      messageType: true,
-      isFiltered: true,
-      createdAt: true,
-      sender: {
-        select: {
-          userType: true,
-        },
-      },
-      attachments: {
-        orderBy: { id: 'asc' },
-        select: {
-          fileKey: true,
-        },
-      },
-    },
+    select: chatMessageItemSelect,
   });
 
   await finalizeMessageCreation(
@@ -319,6 +330,7 @@ export const createImageMessage = async (
       content: '',
       messageType: 'IMAGE',
       isFiltered: false,
+      idempotencyKey: data.idempotencyKey,
       attachments: {
         create: data.attachments.map((attachment) => ({
           fileKey: attachment.fileKey,
@@ -326,25 +338,7 @@ export const createImageMessage = async (
         })),
       },
     },
-    select: {
-      id: true,
-      senderId: true,
-      content: true,
-      messageType: true,
-      isFiltered: true,
-      createdAt: true,
-      sender: {
-        select: {
-          userType: true,
-        },
-      },
-      attachments: {
-        orderBy: { id: 'asc' },
-        select: {
-          fileKey: true,
-        },
-      },
-    },
+    select: chatMessageItemSelect,
   });
 
   await finalizeMessageCreation(

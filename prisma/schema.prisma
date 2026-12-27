@@ -93,16 +93,16 @@ model CustomerProfile {
 
 /// embedding은 pgvector(raw SQL 전용, Prisma Client 미지원) — 금칙어 BannedWord와 동일 패턴
 model MoverProfile {
-  id               Int                         @id @default(autoincrement())
-  userId           String                      @unique @map("user_id") @db.Uuid
-  service          MoveType[]                  @default([])
+  id               Int                          @id @default(autoincrement())
+  userId           String                       @unique @map("user_id") @db.Uuid
+  service          MoveType[]                   @default([])
   career           Int?
   description      String?
-  shortDescription String?                     @map("short_description") @db.VarChar(500)
+  shortDescription String?                      @map("short_description") @db.VarChar(500)
   embedding        Unsupported("vector(1536)")?
-  createdAt        DateTime                    @default(now()) @map("created_at")
-  updatedAt        DateTime                    @updatedAt @map("updated_at")
-  user             User                        @relation(fields: [userId], references: [id])
+  createdAt        DateTime                     @default(now()) @map("created_at")
+  updatedAt        DateTime                     @updatedAt @map("updated_at")
+  user             User                         @relation(fields: [userId], references: [id])
   serviceRegions   MoverServiceRegion[]
 
   @@map("mover_profiles")
@@ -328,19 +328,22 @@ model ChatRoomParticipant {
 
 /// sender_id는 메시지를 보낸 users.id를 참조하는 FK
 model ChatMessage {
-  id           Int                @id @default(autoincrement())
-  roomId       Int                @map("room_id")
-  senderId     String             @map("sender_id") @db.Uuid
-  content      String
-  messageType  MessageType        @map("message_type")
-  isFiltered   Boolean            @default(false) @map("is_filtered")
-  createdAt    DateTime           @default(now()) @map("created_at")
-  attachments  ChatAttachment[]
-  rawLog       ChatMessageRawLog?
-  room         ChatRoom           @relation(fields: [roomId], references: [id])
-  sender       User               @relation(fields: [senderId], references: [id])
-  readStatuses ChatReadStatus[]
+  id             Int                @id @default(autoincrement())
+  roomId         Int                @map("room_id")
+  senderId       String             @map("sender_id") @db.Uuid
+  content        String
+  messageType    MessageType        @map("message_type")
+  isFiltered     Boolean            @default(false) @map("is_filtered")
+  /// 전송 재시도 중복 방지 키. 클라이언트가 만든 UUID, 없으면 NULL
+  idempotencyKey String?            @map("idempotency_key") @db.Uuid
+  createdAt      DateTime           @default(now()) @map("created_at")
+  attachments    ChatAttachment[]
+  rawLog         ChatMessageRawLog?
+  room           ChatRoom           @relation(fields: [roomId], references: [id])
+  sender         User               @relation(fields: [senderId], references: [id])
+  readStatuses   ChatReadStatus[]
 
+  @@unique([roomId, senderId, idempotencyKey])
   @@index([roomId, id])
   @@map("chat_messages")
 }
@@ -371,15 +374,15 @@ model ChatReadStatus {
 }
 
 model ChatMessageRawLog {
-  id         Int         @id @default(autoincrement())
-  messageId  Int         @unique @map("message_id")
-  rawContent String      @map("raw_content")
+  id                Int         @id @default(autoincrement())
+  messageId         Int         @unique @map("message_id")
+  rawContent        String      @map("raw_content")
   /// 필터 reason code (예: PROFANITY_SUSPECTED). 관리자 검토 목록 분류용
-  filterReasonCodes String[] @default([]) @map("filter_reason_codes")
+  filterReasonCodes String[]    @default([]) @map("filter_reason_codes")
   /// 회색 구간(욕설 의심)으로 마스킹된 메시지. 관리자 검토 대상
-  needsReview Boolean     @default(false) @map("needs_review")
-  createdAt  DateTime    @default(now()) @map("created_at")
-  message    ChatMessage @relation(fields: [messageId], references: [id])
+  needsReview       Boolean     @default(false) @map("needs_review")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  message           ChatMessage @relation(fields: [messageId], references: [id])
 
   @@index([needsReview, createdAt])
   @@map("chat_message_raw_logs")
@@ -387,14 +390,14 @@ model ChatMessageRawLog {
 
 /// 금칙어 사전. embedding은 pgvector(raw SQL 전용, Prisma Client 미지원)
 model BannedWord {
-  id             Int                         @id @default(autoincrement())
-  word           String                      @unique @db.VarChar(100)
-  normalizedWord String?                     @map("normalized_word") @db.VarChar(100)
-  category       String?                     @db.VarChar(50)
-  isActive       Boolean                     @default(true) @map("is_active")
+  id             Int                          @id @default(autoincrement())
+  word           String                       @unique @db.VarChar(100)
+  normalizedWord String?                      @map("normalized_word") @db.VarChar(100)
+  category       String?                      @db.VarChar(50)
+  isActive       Boolean                      @default(true) @map("is_active")
   embedding      Unsupported("vector(1536)")?
-  createdAt      DateTime                    @default(now()) @map("created_at")
-  updatedAt      DateTime                    @updatedAt @map("updated_at")
+  createdAt      DateTime                     @default(now()) @map("created_at")
+  updatedAt      DateTime                     @updatedAt @map("updated_at")
 
   @@index([normalizedWord])
   @@index([isActive])

@@ -1,13 +1,15 @@
 import type { NextFunction, Request, Response } from 'express';
 import { getAuthenticatedUser } from '../middlewares/auth.middleware';
-import type {
-  ChatRoomIdParams,
-  CreateChatRoomBody,
-  GetChatMessagesQuery,
-  MarkChatRoomAsReadBody,
-  SendChatMessageBody,
+import {
+  idempotencyKeySchema,
+  type ChatRoomIdParams,
+  type CreateChatRoomBody,
+  type GetChatMessagesQuery,
+  type MarkChatRoomAsReadBody,
+  type SendChatMessageBody,
 } from '../schemas/chat.schema';
 import * as chatService from '../services/chat.service';
+import { AppError } from '../utils/app.error';
 import { getValidated } from '../utils/validated.util';
 
 /** GET /api/chat/rooms — 채팅방 목록 조회 요청을 처리한다. */
@@ -84,7 +86,7 @@ export const getChatMessages = async (
  * POST /api/chat/rooms/:roomId/messages — TEXT/IMAGE 메시지 전송 요청을 처리한다.
  */
 export const sendChatMessage = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) => {
@@ -92,7 +94,22 @@ export const sendChatMessage = async (
     const authUser = getAuthenticatedUser(res);
     const { roomId } = getValidated<ChatRoomIdParams>(res, 'params');
     const body = getValidated<SendChatMessageBody>(res, 'body');
-    const data = await chatService.sendChatMessage(authUser, roomId, body);
+    const idempotencyKey = idempotencyKeySchema.safeParse(
+      req.get('Idempotency-Key')
+    );
+    if (!idempotencyKey.success) {
+      throw new AppError(
+        'INVALID_REQUEST',
+        'Idempotency-Key는 UUID 형식이어야 합니다.'
+      );
+    }
+
+    const data = await chatService.sendChatMessage(
+      authUser,
+      roomId,
+      body,
+      idempotencyKey.data
+    );
 
     res.status(201).json({ data });
   } catch (error) {
